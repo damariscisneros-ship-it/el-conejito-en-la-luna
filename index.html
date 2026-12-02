@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El conejito en la luna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #DCE6F7;
+    --cream: #F6ECC9;
+    --blue: #566DB3;
+    --ink: #1a1a1a;
+    --shadow: 0 6px 16px rgba(40, 60, 120, .22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Andika', 'Trebuchet MS', sans-serif;
+    background: var(--sky);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; display: block; }
+
+  /* Header */
+  .header {
+    background: var(--sky);
+    border-radius: 0 0 64px 64px;
+    padding: 20px 16px 22px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 2px 0 rgba(86, 109, 179, .25);
+  }
+  .header img { height: clamp(70px, 8vw, 108px); width: auto; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    margin-top: -64px;
+    padding: 130px 24px 64px;
+    background: var(--blue) url('./assets/fondo-nubes.jpg') center / cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+  .tag {
+    background: var(--cream);
+    border-radius: 72px 16px 16px 72px / 72px 16px 16px 72px;
+    border-radius: 80px 20px 20px 80px;
+    padding: 22px 96px;
+    box-shadow: var(--shadow);
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .frame {
+    width: min(88vw, 520px);
+    aspect-ratio: 1 / 1;
+    background: var(--cream);
+    border: 2px solid var(--blue);
+    border-radius: 28px;
+    padding: clamp(12px, 3.5vw, 20px);
+    box-shadow: var(--shadow);
+  }
+  .frame .screen {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #000;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .frame video {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+  }
+  .player {
+    width: min(88vw, 520px);
+    background: var(--cream);
+    border: 2px solid var(--blue);
+    border-radius: 24px;
+    padding: 14px 24px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress {
+    --pct: 0%;
+    width: 100%;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    touch-action: none;
+  }
+  .progress::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 8px;
+    border-radius: 8px;
+    background: linear-gradient(to right, var(--blue) var(--pct), rgba(86,109,179,.18) var(--pct));
+  }
+  .progress::after {
+    content: "";
+    position: absolute;
+    left: var(--pct);
+    width: 20px; height: 20px;
+    margin-left: -10px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 3px solid var(--ink);
+  }
+  .progress:focus-visible, .play:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .play {
+    width: 72px; height: 72px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform .2s ease;
+  }
+  .play:hover { transform: scale(1.06); }
+  .play svg { width: 30px; height: 30px; fill: currentColor; }
+  .play .i-pause { display: none; }
+  .play.is-playing .i-play { display: none; }
+  .play.is-playing .i-pause { display: block; }
+
+  /* Libro y sinopsis */
+  .book {
+    background: var(--sky);
+    padding: 96px 24px;
+  }
+  .book-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .book-photo img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 20px;
+  }
+  .card {
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 28px 26px;
+    box-shadow: var(--shadow);
+    max-width: 650px;
+  }
+  .card h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.25;
+    margin-bottom: 14px;
+  }
+  .card p { font-size: 1.02rem; color: #333; }
+
+  /* Footer */
+  .footer {
+    background: var(--blue);
+    color: #fff;
+    padding: 72px 24px;
+  }
+  .footer-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+  }
+  .footer img { width: 270px; height: auto; flex: none; }
+  .credits { font-size: .95rem; }
+  .credits dt { font-weight: 700; color: #fff; }
+  .credits dd { color: var(--cream); margin-bottom: 18px; }
+  .credits dd:last-child { margin-bottom: 0; }
+
+  /* Animaciones */
+  .hero-in { opacity: 0; transform: translateY(24px); animation: rise .9s ease forwards; }
+  .header.hero-in { animation-delay: 0s; }
+  .hero .tag { animation-delay: .15s; }
+  .hero .frame { animation-delay: .3s; }
+  .hero .player { animation-delay: .45s; }
+  @keyframes rise { to { opacity: 1; transform: translateY(0); } }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .book-inner .reveal:nth-child(2) { transition-delay: .15s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-in, .reveal { animation: none; opacity: 1; transform: none; transition: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  /* Responsivo */
+  @media (max-width: 1024px) {
+    .book-inner { grid-template-columns: 1fr; gap: 40px; max-width: 650px; }
+  }
+  @media (max-width: 600px) {
+    .header { border-radius: 0 0 36px 36px; padding: 14px 16px 16px; }
+    .hero { margin-top: -36px; padding: 80px 16px 40px; gap: 32px; }
+    .tag { padding: 16px 40px; border-radius: 48px 14px 14px 48px; }
+    .frame { border-radius: 20px; }
+    .frame .screen { border-radius: 12px; }
+    .player { padding: 12px 18px 14px; }
+    .play { width: 60px; height: 60px; }
+    .book { padding: 56px 16px; }
+    .card { padding: 22px 20px; }
+    .footer { padding: 48px 20px; }
+    .footer-inner { flex-direction: column; text-align: center; gap: 32px; }
+    .footer img { width: 210px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header hero-in">
+  <img src="./assets/logo-azul.png" alt="El conejito en la luna">
+</header>
+
+<main>
+  <section class="hero">
+    <div class="tag hero-in">¡Escucha el cuento!</div>
+
+    <div class="frame hero-in">
+      <div class="screen">
+        <video id="cuentoVideo" preload="metadata" playsinline>
+          <source src="./assets/cuento.mp4" type="video/mp4">
+          Tu navegador no puede reproducir este video.
+        </video>
+      </div>
+    </div>
+
+    <div class="player hero-in">
+      <div class="progress" id="progress" role="slider" tabindex="0"
+           aria-label="Progreso del cuento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <button class="play" id="playBtn" type="button" aria-label="Reproducir">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="book">
+    <div class="book-inner">
+      <div class="book-photo reveal">
+        <img src="./assets/libro-fisico.jpg" alt="Libro físico de El conejito en la luna" loading="lazy">
+      </div>
+      <article class="card reveal">
+        <h2>Un pequeño gesto que iluminó la luna para siempre</h2>
+        <p>Esta historia adapta una leyenda querida de México. El dios Quetzalcóatl baja a caminar por la tierra y descubre que la grandeza está en la bondad de un conejito dispuesto a compartirlo todo.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner reveal">
+    <img src="./assets/logo-crema.png" alt="El conejito en la luna" loading="lazy">
+    <dl class="credits">
+      <dt>Ilustración y Diseño Editorial:</dt>
+      <dd>Damaris Cisneros</dd>
+      <dt>Agradecimientos:</dt>
+      <dd>Grecia Yaretzi Sanchez Alvarado<br>Alan Antonio Zapata Soto</dd>
+    </dl>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var video = document.getElementById('cuentoVideo');
+  var btn = document.getElementById('playBtn');
+  var bar = document.getElementById('progress');
+
+  function toggle() {
+    if (video.paused) { video.play(); } else { video.pause(); }
+  }
+  function sync() {
+    var playing = !video.paused && !video.ended;
+    btn.classList.toggle('is-playing', playing);
+    btn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir');
+  }
+  function update() {
+    var pct = video.duration ? (video.currentTime / video.duration) * 100 : 0;
+    bar.style.setProperty('--pct', pct + '%');
+    bar.setAttribute('aria-valuenow', Math.round(pct));
+  }
+  function seek(clientX) {
+    if (!video.duration) return;
+    var r = bar.getBoundingClientRect();
+    var ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    video.currentTime = ratio * video.duration;
+    update();
+  }
+
+  btn.addEventListener('click', toggle);
+  video.addEventListener('click', toggle);
+  video.addEventListener('play', sync);
+  video.addEventListener('pause', sync);
+  video.addEventListener('ended', sync);
+  video.addEventListener('timeupdate', update);
+  video.addEventListener('loadedmetadata', update);
+
+  var dragging = false;
+  bar.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    bar.setPointerCapture(e.pointerId);
+    seek(e.clientX);
+  });
+  bar.addEventListener('pointermove', function (e) { if (dragging) seek(e.clientX); });
+  bar.addEventListener('pointerup', function () { dragging = false; });
+  bar.addEventListener('pointercancel', function () { dragging = false; });
+  bar.addEventListener('keydown', function (e) {
+    if (!video.duration) return;
+    if (e.key === 'ArrowRight') { video.currentTime = Math.min(video.duration, video.currentTime + 5); }
+    if (e.key === 'ArrowLeft') { video.currentTime = Math.max(0, video.currentTime - 5); }
+  });
+
+  // Scroll reveal
+  var items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('visible');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('visible'); });
+  }
+})();
+</script>
+</body>
+</html>
